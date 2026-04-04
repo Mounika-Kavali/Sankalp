@@ -164,7 +164,3 @@ Set up project integrations at: https://gitlab.sparity.com/hrms/hrms_web/-/setti
 3. Commit your changes (`git commit -m 'Add some amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Create a new merge request
-
-## License
-
-This project is proprietary and confidential. Unauthorized copying, distribution, or use is strictly prohibited.
