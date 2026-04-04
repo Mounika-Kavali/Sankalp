@@ -28,13 +28,15 @@ export interface IRawCompetencyApiResponse {
   }>;
 }
 
+export type LoadingState = 'idle' | 'pending' | 'succeeded' | 'failed';
+
 export interface CompetencyState {
-  loading: boolean;
+  loading: LoadingState;
   data: ICompetencyData[];
   selectedCompetencyData: Record<string, Record<string, ICompetencyData>>;
   competencyCategories: CompetencyCategoryType[];
   comProDetails: ComProMapType[];
-  categoriesLoading: boolean;
+  categoriesLoading: LoadingState;
   categoriesError: string | null;
   error: string | null;
 }

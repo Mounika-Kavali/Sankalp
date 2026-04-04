@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { RootState } from "../store";
+import { useAppSelector } from "../store";
 import { ReviewPeriod } from "../interfaces/pms";
+import { selectReviewPeriods, selectQuartersApprovedByManager } from "../slices/appraisal/appraisalSelectors";
 
 const useCurrentAppraisalQuarter = (): ReviewPeriod | undefined => {
   const [currentQuarter, setCurrentQuarter] = useState<ReviewPeriod | undefined>(undefined);
 
-  const { reviewPeriods, quartersApprovedByManager } = useSelector(
-    (state: RootState) => state.appraisal
-  );
+  const reviewPeriods = useAppSelector(selectReviewPeriods);
+  const quartersApprovedByManager = useAppSelector(selectQuartersApprovedByManager);
 
   useEffect(() => {
     const determineCurrentQuarter = () => {

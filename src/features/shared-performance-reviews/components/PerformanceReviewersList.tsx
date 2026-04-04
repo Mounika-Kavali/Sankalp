@@ -1,10 +1,11 @@
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { Box, TextField } from "@mui/material";
 import CustomTable from "@/common/customTable/CustomTable";
-import { AppDispatch, RootState } from "@/store";
+import { AppDispatch, useAppSelector } from "@/store";
 import { showToast } from "@/slices/toaster/toasterSlice";
 import { ToasterReduxType } from "@/constants/enum";
+import { selectAllReviewersList } from "@/slices/appraisal/appraisalSelectors";
 
 import { REVIEWERS_TABLE_HEADERS, TOAST_MESSAGES } from "../sharedPerformanceReviews.constants";
 import { useCancelReview, useReviewerList } from "../sharedPerformanceReviews.hooks";
@@ -17,9 +18,7 @@ import PopupStructure from "@/common/modals/PopupStructure";
 
 export default function PerformanceReviewersList() {
   const dispatch: AppDispatch = useDispatch();
-  const { allReviewersList } = useSelector(
-    (state: RootState) => state.appraisal.sharedPerformanceData
-  );
+  const allReviewersList = useAppSelector(selectAllReviewersList);
 
   const empId = getItemFromStorage("employeeId") || '';
 

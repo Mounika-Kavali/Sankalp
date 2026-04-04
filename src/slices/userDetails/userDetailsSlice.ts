@@ -4,7 +4,7 @@ import { UserDetailsState } from './userDetailsTypes';
 import addUserExtraReducers from './userDetailsReducers';
 
 const initialState: UserDetailsState = {
-  loading: false,
+  loading: 'idle',
   data: null,
   error: null
 };
@@ -16,7 +16,7 @@ const userDetailsSlice = createSlice({
     clearUserDetails: (state) => {
       state.data = null;
       state.error = null;
-      state.loading = false;
+      state.loading = 'idle';
     }
   },
   extraReducers: addUserExtraReducers

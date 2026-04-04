@@ -1,15 +1,25 @@
 import { configureStore, ThunkAction, Action } from '@reduxjs/toolkit';
-import rootReducer from '@/store/rootReducer';
+import rootReducer, { RootState } from '@/store/rootReducer';
+import reduxLogger from '@/middlewares/reduxLogger';
+
+const isDev = import.meta.env.DEV;
 
 export const store = configureStore({
-  reducer: rootReducer
+  reducer: rootReducer,
+  middleware: (getDefaultMiddleware) => {
+    const base = getDefaultMiddleware();
+    return isDev ? base.concat(reduxLogger) : base;
+  },
+  devTools: isDev ? { name: 'HRMS', maxAge: 50 } : false
 });
 
 export type AppDispatch = typeof store.dispatch;
-export type RootState = ReturnType<typeof rootReducer>;
+export type { RootState };
 export type AppThunk<ReturnType = void> = ThunkAction<
   ReturnType,
   RootState,
   unknown,
   Action<string>
 >;
+
+export { useAppDispatch, useAppSelector } from './hooks';

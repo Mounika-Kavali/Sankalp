@@ -1,7 +1,7 @@
 import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { INVITES_TABLE_HEADERS, INVITES_TOAST_MESSAGES } from '../sharedPerformanceReviews.constants';
-import { AppDispatch, RootState } from '@/store';
+import { AppDispatch, useAppSelector } from '@/store';
 import { useReviewInvitesList } from '../sharedPerformanceReviews.hooks';
 import { ISharedPerformanceReview } from '@/interfaces/pms';
 import { showToast } from '@/slices/toaster/toasterSlice';
@@ -9,11 +9,11 @@ import { ToasterReduxType } from '@/constants/enum';
 import CustomTable from '@/common/customTable/CustomTable';
 import useAppNavigation from '@/hooks/useAppNavigation';
 import paths from '@/paths';
+import { selectReviewInvitesList } from '@/slices/appraisal/appraisalSelectors';
 
 export default function PerformanceReviewInvitesList() {
   const dispatch: AppDispatch = useDispatch();
-  const { reviewInvitesList } = useSelector((state: RootState) => state
-    .appraisal.sharedPerformanceData);
+  const reviewInvitesList = useAppSelector(selectReviewInvitesList);
   const { navigateTo } = useAppNavigation();
 
   const { transformedData } = useReviewInvitesList(reviewInvitesList);

@@ -7,8 +7,10 @@ import {
   ReviewPeriod
 } from '@/interfaces/pms';
 
+export type LoadingState = 'idle' | 'pending' | 'succeeded' | 'failed';
+
 export interface AppraisalDataState {
-  loading: boolean;
+  loading: LoadingState;
   error: string | null;
   empSelectedAppraisalData: EmpAppraisalDetail | null;
   empAllAppraisalRequests: EmpAppraisalRequest[];

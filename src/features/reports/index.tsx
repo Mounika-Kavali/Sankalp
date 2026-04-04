@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Accordion,
   AccordionSummary,
@@ -7,41 +7,31 @@ import {
   Grid,
   Typography
 } from "@mui/material";
-import { useSelector } from "react-redux";
 import ArrowForwardIcon from '@mui/icons-material/ChevronRight';
 import { useNavigate } from "react-router-dom";
-import { menuItems } from "../../constants/APIs";
-import { fetchItems } from "../../controllers/ApiController";
-import { RootState } from "../../store";
+import { useAppDispatch, useAppSelector } from "../../store";
+import { selectUserData } from "@/slices/userDetails/userDetailsSelectors";
+import {
+  fetchReportMenuItemsThunk,
+  selectReportMenuItems,
+  selectReportsLoading,
+  type MenuItem
+} from "@/slices/reports";
 import Heading from "../../common/Heading";
 import Loader from "@/common/loaders/UiLoader/UiLoader";
 
-export interface MenuItem {
-    menuId: string;
-    menuName: string;
-    menuPath: string;
-  }
-
 function ReportsDashboard() {
   const navigate = useNavigate();
-  const userDetails = useSelector((state: RootState) => state.userDetails.data);
-  console.log("ReportsDashboard component rendered",userDetails);
-  const [reportList, setReportList] = useState<MenuItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const dispatch = useAppDispatch();
+  const userDetails = useAppSelector(selectUserData);
+  const reportList = useAppSelector(selectReportMenuItems);
+  const loading = useAppSelector(selectReportsLoading);
 
   useEffect(() => {
-    const fetchMenuItems = async () => {
-      if (userDetails && userDetails.roleId) {
-        setLoading(true);
-        const { roleId } = userDetails;
-        const reportsList = await fetchItems(`${menuItems}?parentName=Report&roleId=${roleId}`);
-        setLoading(false);
-        setReportList(reportsList);
-      }
-    };
-
-    fetchMenuItems();
-  }, [userDetails?.roleId]);
+    if (userDetails?.roleId) {
+      dispatch(fetchReportMenuItemsThunk(userDetails.roleId));
+    }
+  }, [userDetails?.roleId, dispatch]);
 
   const handleOnItemClick = (item: MenuItem) => {
     navigate(`/reports${item.menuPath}`);

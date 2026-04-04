@@ -19,11 +19,11 @@ const addEventReducers = (builder: ActionReducerMapBuilder<EventState>) => {
       ...state,
       employeeEvents: action.payload
     }))
-    .addCase(createOneOnOneEventAction.fulfilled, (state, _action) => ({
+    .addCase(createOneOnOneEventAction.fulfilled, (state) => ({
       ...state,
       employeeEvents: state.employeeEvents || []
     }))
-    .addCase(updateOneOnOneEventAction.fulfilled, (state, _action) => ({
+    .addCase(updateOneOnOneEventAction.fulfilled, (state) => ({
       ...state,
       employeeEvents: state.employeeEvents || []
     }))
@@ -37,15 +37,15 @@ const addEventReducers = (builder: ActionReducerMapBuilder<EventState>) => {
     }))
     .addMatcher(
       (action: Action) => action.type.startsWith('event/') && action.type.endsWith('/pending'),
-      (state) => ({ ...state, loading: true, error: null })
+      (state) => ({ ...state, loading: 'pending' as const, error: null })
     )
     .addMatcher(
       (action: Action) => action.type.startsWith('event/') && action.type.endsWith('/fulfilled'),
-      (state) => ({ ...state, loading: false, error: null })
+      (state) => ({ ...state, loading: 'succeeded' as const, error: null })
     )
     .addMatcher(
       (action): action is PayloadAction<string> => action.type.startsWith('event/') && action.type.endsWith('/rejected'),
-      (state, action) => ({ ...state, loading: false, error: action.payload })
+      (state, action) => ({ ...state, loading: 'failed' as const, error: action.payload })
     );
 };
 

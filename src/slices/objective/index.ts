@@ -1,5 +1,4 @@
 export { default as objectiveReducer } from './objectiveSlice';
-
 export {
   fetchObjectivesAction,
   fetchObjectivePerformanceEvaluationAction,
@@ -8,3 +7,4 @@ export {
   createObjectivePerformanceReviewAction,
   updateObjectivePerformanceReviewAction
 } from './objectiveActions';
+export * from './objectiveSelectors';

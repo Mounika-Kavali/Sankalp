@@ -3,7 +3,7 @@ import { ObjectivesState } from './objectiveTypes';
 import addObjectiveReducers from './objectiveReducers';
 
 const initialState: ObjectivesState = {
-  loading: false,
+  loading: 'idle',
   data: [],
   selectedObjData: {},
   error: null

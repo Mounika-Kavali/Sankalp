@@ -3,7 +3,7 @@ import { EmployeeDetailsState, getDefaultState } from './employeeTypes';
 import addEmployeeReducers from './employeeReducers';
 
 const initialState: EmployeeDetailsState = {
-  loading: false,
+  loading: 'idle',
   data: getDefaultState(),
   allEmployee: [],
   empRelatedData: {

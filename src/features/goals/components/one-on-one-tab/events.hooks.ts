@@ -1,11 +1,17 @@
 import React, {
   useCallback, useEffect, useMemo, useState
 } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import dayjs from "dayjs";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AppDispatch, RootState } from "@/store";
+import { AppDispatch, useAppSelector } from "@/store";
+import {
+  selectEventRelatedData,
+  selectEmployeeEvents,
+  selectOneOnOneEventQA
+} from "@/slices/event/eventSelectors";
+import { selectUserData } from "@/slices/userDetails/userDetailsSelectors";
 import {
   createOneOnOneEventAction, fetchEmployeeOneOnOneEventsAction,
   fetchEventRelatedDataAction, fetchOneOnOneEventQAAction, updateOneOnOneEventAction,
@@ -34,9 +40,9 @@ import { EMPLOYEEID } from "@/constants/key-names";
 
 export const useOneOnOneFetchData = (employeeId: string, refreshPage: boolean) => {
   const dispatch: AppDispatch = useDispatch();
-  const empEventRelatedData = useSelector((state: RootState) => state.event.eventRelatedData);
-  const empEventsData = useSelector((state: RootState) => state.event.employeeEvents);
-  const userDetails = useSelector((state: RootState) => state.userDetails.data);
+  const empEventRelatedData = useAppSelector(selectEventRelatedData);
+  const empEventsData = useAppSelector(selectEmployeeEvents);
+  const userDetails = useAppSelector(selectUserData);
 
   useEffect(() => {
     dispatch(fetchEventRelatedDataAction());
@@ -87,8 +93,8 @@ export const useOneOnOneDialogHandlers = (
 ) => {
   const dispatch: AppDispatch = useDispatch();
   const { showToast: showToastMessage } = useToaster();
-  const empEventsData = useSelector((state: RootState) => state.event.employeeEvents);
-  const empEventRelatedData = useSelector((state: RootState) => state.event.eventRelatedData);
+  const empEventsData = useAppSelector(selectEmployeeEvents);
+  const empEventRelatedData = useAppSelector(selectEventRelatedData);
 
   const [dialogState, setDialogState] = useState({
     open: false,
@@ -382,7 +388,7 @@ export const useOneOnOneQuestionsForm = (eventStatusId: string | undefined) => {
   const dispatch: AppDispatch = useDispatch();
   const { showToast: updateToastMessage } = useToaster();
 
-  const QADetails = useSelector((state: RootState) => state.event.oneOnOneEventQA) || 'Scheduled';
+  const QADetails = useAppSelector(selectOneOnOneEventQA) || 'Scheduled';
   const employeeId = getItemFromStorage(EMPLOYEEID);
   const logger = createLogger('FETCH_UPDATE_EVENT_QA_HOOK');
 

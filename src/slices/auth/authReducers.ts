@@ -6,18 +6,18 @@ const addAuthReducers = (builder: ActionReducerMapBuilder<AuthState>) => {
   builder
     .addCase(authTokenAction.pending, (state) => ({
       ...state,
-      loading: true,
+      loading: 'pending' as const,
       error: null
     }))
     .addCase(authTokenAction.fulfilled, (state, action) => ({
       ...state,
-      loading: false,
+      loading: 'succeeded' as const,
       tokenData: action.payload,
       error: null
     }))
     .addCase(authTokenAction.rejected, (state, action) => ({
       ...state,
-      loading: false,
+      loading: 'failed' as const,
       tokenData: null,
       error: action.payload as string
     }));

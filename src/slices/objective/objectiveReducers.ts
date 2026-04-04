@@ -2,7 +2,6 @@
 import { ActionReducerMapBuilder, PayloadAction, Action } from '@reduxjs/toolkit';
 import { ObjectivesState } from './objectiveTypes';
 import { IAppraiserReviewData, IObjectiveData } from '@/interfaces/objectInterface';
-import { EMPLOYEEID } from '@/constants/key-names';
 import {
   fetchObjectivesThunk,
   fetchObjectivePerformanceEvaluationThunk,
@@ -25,7 +24,8 @@ const addObjectiveReducers = (builder: ActionReducerMapBuilder<ObjectivesState>)
 
       if (!empAppraisalObjectiveId || !reviewPeriodId) return state;
 
-      const loginId = localStorage.getItem(EMPLOYEEID) || "";
+      // currentUserId passed via thunk arg — no localStorage in reducers
+      const loginId = action.meta.arg.currentUserId ?? '';
       const appraiserReviews = (reviewAppraisal || [])
         .map((review) => ({
           mgrObjectivesCommentId: review?.objectivePerformanceReviewId ?? '',
@@ -127,7 +127,7 @@ const addObjectiveReducers = (builder: ActionReducerMapBuilder<ObjectivesState>)
         howDidYouAchieve: updatedObjData.howDidYouAchieve || '',
         whatWentWell: updatedObjData.whatWentWell || '',
         whatCouldHaveGoneBetter: updatedObjData.whatCouldHaveGoneBetter || '',
-        comments: updatedObjData.comment || '', // Map 'comment' from API to 'comments' for form
+        comments: updatedObjData.comment || '',
         rating: updatedObjData.rating && ['5', '4', '3', '2', '1', '0'].includes(updatedObjData.rating)
           ? (updatedObjData.rating as IObjectiveData['rating'])
           : existingPeriodData.rating,
@@ -157,7 +157,8 @@ const addObjectiveReducers = (builder: ActionReducerMapBuilder<ObjectivesState>)
       const existingData = state.selectedObjData[empAppraisalObjectiveId]
         ?.[reviewPeriodId] || {};
 
-      const loginId = localStorage.getItem(EMPLOYEEID) || "";
+      // currentUserId passed via thunk arg — no localStorage in reducers
+      const loginId = action.meta.arg.currentUserId ?? '';
       const newAppraiserReview: IAppraiserReviewData = {
         mgrObjectivesCommentId: mgrObjectivesCommentId || '',
         appraiserComments: newReviewData.comment || '',
@@ -169,18 +170,10 @@ const addObjectiveReducers = (builder: ActionReducerMapBuilder<ObjectivesState>)
       };
 
       const existingAppraiserReviews = existingData.appraiserReviews || [];
-      const updatedAppraiserReviews = existingAppraiserReviews
-        .some((review) => review.appraiserId === loginId)
-        ? existingAppraiserReviews.map((review) => (review.appraiserId
-           === loginId ? newAppraiserReview : review))
+      const updatedAppraiserReviews = existingAppraiserReviews.some((r) => r.appraiserId
+      === loginId)
+        ? existingAppraiserReviews.map((r) => (r.appraiserId === loginId ? newAppraiserReview : r))
         : [...existingAppraiserReviews, newAppraiserReview];
-
-      const updatedData = {
-        ...existingData,
-        empAppraisalObjectiveId,
-        mgrObjectivesCommentId,
-        appraiserReviews: updatedAppraiserReviews
-      };
 
       return {
         ...state,
@@ -192,7 +185,12 @@ const addObjectiveReducers = (builder: ActionReducerMapBuilder<ObjectivesState>)
           ...state.selectedObjData,
           [empAppraisalObjectiveId]: {
             ...state.selectedObjData[empAppraisalObjectiveId],
-            [reviewPeriodId]: updatedData
+            [reviewPeriodId]: {
+              ...existingData,
+              empAppraisalObjectiveId,
+              mgrObjectivesCommentId,
+              appraiserReviews: updatedAppraiserReviews
+            }
           }
         }
       };
@@ -212,15 +210,7 @@ const addObjectiveReducers = (builder: ActionReducerMapBuilder<ObjectivesState>)
           (ur: any) => ur.mgrObjectivesCommentId === review.mgrObjectivesCommentId
         );
         return updatedReview ? { ...review, ...updatedReview } : review;
-      })
-        || updatedReviewData.appraiserReviews
-        || [];
-
-      const finalData = {
-        ...existingReviewData,
-        ...updatedReviewData,
-        appraiserReviews: updatedAppraiserReviews
-      };
+      }) || updatedReviewData.appraiserReviews || [];
 
       return {
         ...state,
@@ -232,22 +222,26 @@ const addObjectiveReducers = (builder: ActionReducerMapBuilder<ObjectivesState>)
           ...state.selectedObjData,
           [empAppraisalObjectiveId]: {
             ...state.selectedObjData[empAppraisalObjectiveId],
-            [reviewPeriodId]: finalData
+            [reviewPeriodId]: {
+              ...existingReviewData,
+              ...updatedReviewData,
+              appraiserReviews: updatedAppraiserReviews
+            }
           }
         }
       };
     })
     .addMatcher(
       (action: Action) => action.type.startsWith('objective/') && action.type.endsWith('/pending'),
-      (state) => ({ ...state, loading: true, error: null })
+      (state) => ({ ...state, loading: 'pending' as const, error: null })
     )
     .addMatcher(
       (action: Action) => action.type.startsWith('objective/') && action.type.endsWith('/fulfilled'),
-      (state) => ({ ...state, loading: false, error: null })
+      (state) => ({ ...state, loading: 'succeeded' as const, error: null })
     )
     .addMatcher(
       (action): action is PayloadAction<string> => action.type.startsWith('objective/') && action.type.endsWith('/rejected'),
-      (state, action) => ({ ...state, loading: false, error: action.payload })
+      (state, action) => ({ ...state, loading: 'failed' as const, error: action.payload })
     );
 };
 

@@ -4,7 +4,7 @@ import React, {
 } from "react";
 import { FieldErrors, useForm } from "react-hook-form";
 import dayjs from "dayjs";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IObjectiveQuarterlyData, ReviewPeriod } from "@/interfaces/pms";
@@ -24,7 +24,7 @@ import {
 } from "@/utils/validations/objectiveValidations";
 import createLogger from "@/utils/logger";
 import useToaster from "@/hooks/useToaster";
-import { AppDispatch, RootState } from "@/store";
+import { AppDispatch, useAppSelector } from "@/store";
 import useAppNavigation from "@/hooks/useAppNavigation";
 import useCurrentAppraisalQuarter from "@/hooks/useCurrentAppraisalQuarter";
 import { ObjectiveFormProps, ObjAccordionProps, Objective } from "./objectivesTab.types";
@@ -35,6 +35,13 @@ import { EMPLOYEEID } from "@/constants/key-names";
 import AuditDetails from "@/components/AuditDetails";
 import { setCompetencyUpdateStatus } from "@/slices/appraisal/appraisalButtonSlice";
 import { useQuarterAccess } from "../../goalsDetails.hooks";
+import {
+  selectSelectedAppraisalData,
+  selectReviewPeriods,
+  selectQuartersApprovedByManager
+} from "@/slices/appraisal/appraisalSelectors";
+import { selectAllObjectives, selectSelectedObjData } from "@/slices/objective/objectiveSelectors";
+import { selectEmployeeId } from "@/slices/userDetails/userDetailsSelectors";
 
 export const useObjectivesIndex = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -43,10 +50,8 @@ export const useObjectivesIndex = () => {
   const { showToast } = useToaster();
   const logger = createLogger("OBJECTIVES_INDEX_HOOK");
 
-  const { data: fetchedObjectives } = useSelector((state: RootState) => state.objective);
-  const { empSelectedAppraisalData } = useSelector(
-    (state: RootState) => state.appraisal
-  );
+  const fetchedObjectives = useAppSelector(selectAllObjectives);
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
 
   const [addWindow, setAddWindow] = useState(false);
   const [expandedAccordionIds, setExpandedAccordionIds] = useState<string[]>([]);
@@ -208,12 +213,10 @@ export const useObjAccordion = (props: ObjAccordionProps) => {
   const logger = createLogger("OBJ_ACCORDION_HOOK");
 
   const isSharedEmployeeAppraisalForm = currentPath.includes("/shared_employee_goal_form/");
-  const {
-    empSelectedAppraisalData, reviewPeriods, quartersApprovedByManager
-  } = useSelector((state: RootState) => state.appraisal);
-  const { selectedObjData } = useSelector(
-    (state: RootState) => state.objective
-  );
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
+  const reviewPeriods = useAppSelector(selectReviewPeriods);
+  const quartersApprovedByManager = useAppSelector(selectQuartersApprovedByManager);
+  const selectedObjData = useAppSelector(selectSelectedObjData);
 
   const loginId = localStorage?.getItem(EMPLOYEEID) || '';
   const isHighlighted = objective.modifiedBy !== loginId && !objective?.isDefault;
@@ -533,8 +536,8 @@ export const useAddObjective = (props: ObjectiveFormProps) => {
   const dispatch: AppDispatch = useDispatch();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const employeeId = useSelector((state: RootState) => state.userDetails.data?.employeeId);
-  const { empSelectedAppraisalData } = useSelector((state: RootState) => state.appraisal);
+  const employeeId = useAppSelector(selectEmployeeId);
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
 
   const isEditMode = operation === "edit";
   const logger = createLogger("ADD_OBJECTIVE_HOOK");

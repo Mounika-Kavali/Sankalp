@@ -8,3 +8,4 @@ export {
   updateCompetencyPerformanceReviewAction,
   fetchCompetencyCategoriesAction
 } from './competencyActions';
+export * from './competencySelectors';

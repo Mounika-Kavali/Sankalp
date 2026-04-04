@@ -1,7 +1,6 @@
 import { ActionReducerMapBuilder, PayloadAction, Action } from '@reduxjs/toolkit';
 import { CompetencyState } from './competencyTypes';
 import { IComAppraiserReviewData, ICompetencyData } from '@/interfaces/pms';
-import { EMPLOYEEID } from '@/constants/key-names';
 import {
   fetchAllCompetencyRelatedDataThunk,
   fetchCompetencyPerformanceEvaluationThunk,
@@ -12,7 +11,7 @@ import {
   fetchCompetencyCategoriesAction
 } from './competencyActions';
 
-type appraisalRatings = "5" | "4" | "3" | "2" | "1";
+type appraisalRatings = '5' | '4' | '3' | '2' | '1';
 
 const addCompetencyReducers = (builder: ActionReducerMapBuilder<CompetencyState>) => {
   builder
@@ -28,7 +27,9 @@ const addCompetencyReducers = (builder: ActionReducerMapBuilder<CompetencyState>
 
       if (!empComProImprovementId || !reviewPeriodId) return state;
 
-      const loginId = localStorage.getItem(EMPLOYEEID) || "";
+      // currentUserId passed via thunk arg — no localStorage in reducers
+      // const loginId = localStorage.getItem(EMPLOYEEID) || "";
+      const loginId = action.meta.arg.currentUserId ?? '';
       const appraiserReviews = (reviewAppraisal || [])
         .map((review) => ({
           mgrCompetencyCommentId: review?.competencyRatingId ?? '',
@@ -41,7 +42,7 @@ const addCompetencyReducers = (builder: ActionReducerMapBuilder<CompetencyState>
           appraiserName: review?.mgrDetails?.displayName ?? ''
         }))
         .filter((review): review is IComAppraiserReviewData => !!review.mgrCompetencyCommentId
-        && review.appraiserRating !== undefined);
+          && review.appraiserRating !== undefined);
 
       const currentAppraiserId = appraiserReviews.find((review) => review.appraiserId === loginId);
       const competenciesData: ICompetencyData = {
@@ -114,7 +115,8 @@ const addCompetencyReducers = (builder: ActionReducerMapBuilder<CompetencyState>
       const existingData = state.selectedCompetencyData[empComProImprovementId]
         ?.[reviewPeriodId] || {};
 
-      const loginId = localStorage.getItem(EMPLOYEEID) || "";
+      // currentUserId passed via thunk arg — no localStorage in reducers
+      const loginId = action.meta.arg.currentUserId ?? '';
       const newAppraiserReview: IComAppraiserReviewData = {
         mgrCompetencyCommentId: newReviewData.competencyRatingId || '',
         appraiserComments: newReviewData.comment || '',
@@ -126,19 +128,10 @@ const addCompetencyReducers = (builder: ActionReducerMapBuilder<CompetencyState>
       };
 
       const existingAppraiserReviews = existingData.appraiserReviews || [];
-      const updatedAppraiserReviews = existingAppraiserReviews.some((review) => review.appraiserId
-      === loginId)
-        ? existingAppraiserReviews.map((review) => (review.appraiserId
-          === loginId ? newAppraiserReview : review))
+      const updatedAppraiserReviews = existingAppraiserReviews.some((r) => r.appraiserId
+       === loginId)
+        ? existingAppraiserReviews.map((r) => (r.appraiserId === loginId ? newAppraiserReview : r))
         : [...existingAppraiserReviews, newAppraiserReview];
-
-      const updatedData = {
-        ...existingData,
-        empComProImprovementId,
-        reviewPeriodId,
-        mgrCompetencyCommentId: newReviewData.competencyRatingId || '',
-        appraiserReviews: updatedAppraiserReviews
-      };
 
       return {
         ...state,
@@ -146,7 +139,13 @@ const addCompetencyReducers = (builder: ActionReducerMapBuilder<CompetencyState>
           ...state.selectedCompetencyData,
           [empComProImprovementId]: {
             ...state.selectedCompetencyData[empComProImprovementId],
-            [reviewPeriodId]: updatedData
+            [reviewPeriodId]: {
+              ...existingData,
+              empComProImprovementId,
+              reviewPeriodId,
+              mgrCompetencyCommentId: newReviewData.competencyRatingId || '',
+              appraiserReviews: updatedAppraiserReviews
+            }
           }
         }
       };
@@ -172,30 +171,30 @@ const addCompetencyReducers = (builder: ActionReducerMapBuilder<CompetencyState>
     })
     .addCase(fetchCompetencyCategoriesAction.pending, (state) => ({
       ...state,
-      categoriesLoading: true,
+      categoriesLoading: 'pending' as const,
       categoriesError: null
     }))
     .addCase(fetchCompetencyCategoriesAction.fulfilled, (state, action) => ({
       ...state,
-      categoriesLoading: false,
+      categoriesLoading: 'succeeded' as const,
       competencyCategories: action.payload
     }))
     .addCase(fetchCompetencyCategoriesAction.rejected, (state, action) => ({
       ...state,
-      categoriesLoading: false,
+      categoriesLoading: 'failed' as const,
       categoriesError: action.payload as string
     }))
     .addMatcher(
       (action: Action) => action.type.startsWith('competency/') && !action.type.includes('Categories') && action.type.endsWith('/pending'),
-      (state) => ({ ...state, loading: true, error: null })
+      (state) => ({ ...state, loading: 'pending' as const, error: null })
     )
     .addMatcher(
       (action: Action) => action.type.startsWith('competency/') && !action.type.includes('Categories') && action.type.endsWith('/fulfilled'),
-      (state) => ({ ...state, loading: false, error: null })
+      (state) => ({ ...state, loading: 'succeeded' as const, error: null })
     )
     .addMatcher(
       (action): action is PayloadAction<string> => action.type.startsWith('competency/') && !action.type.includes('Categories') && action.type.endsWith('/rejected'),
-      (state, action) => ({ ...state, loading: false, error: action.payload })
+      (state, action) => ({ ...state, loading: 'failed' as const, error: action.payload })
     );
 };
 

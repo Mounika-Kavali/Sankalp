@@ -3,8 +3,9 @@ import { ReportsState } from './reportsTypes';
 import addReportsReducers from './reportsReducers';
 
 const initialState: ReportsState = {
-  loading: false,
+  loading: 'idle',
   reports: null,
+  menuItems: [],
   error: null
 };
 

@@ -70,8 +70,10 @@ export function getDefaultState(): IEmployeeDetails {
   };
 }
 
+export type LoadingState = 'idle' | 'pending' | 'succeeded' | 'failed';
+
 export interface EmployeeDetailsState {
-  loading: boolean;
+  loading: LoadingState;
   data: IEmployeeDetails;
   allEmployee: IEmployeeDetails[];
   empRelatedData: IEmpsRelatedData;

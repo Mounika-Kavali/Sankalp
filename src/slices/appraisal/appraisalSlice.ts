@@ -4,7 +4,7 @@ import { addAppraisalCases, addAppraisalMatchers } from './appraisalReducers';
 import { addSharedAppraisalCases, addSharedAppraisalMatchers } from './sharedReducers';
 
 const initialState: AppraisalDataState = {
-  loading: false,
+  loading: 'idle',
   error: null,
   empSelectedAppraisalData: null,
   empAllAppraisalRequests: [],
@@ -25,7 +25,7 @@ const appraisalSlice = createSlice({
   reducers: {
     clearSelectedAppraisalDetail: (state) => ({
       ...state,
-      loading: false,
+      loading: 'idle' as const,
       empSelectedAppraisalData: null,
       error: null
     })

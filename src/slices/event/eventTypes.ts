@@ -4,8 +4,10 @@ import {
   IEventData
 } from '@/interfaces/eventInterface';
 
+export type LoadingState = 'idle' | 'pending' | 'succeeded' | 'failed';
+
 export interface EventState {
-  loading: boolean;
+  loading: LoadingState;
   error: string | null;
   eventRelatedData: IEventData | null;
   employeeEvents: IEmployeeEvent[];

@@ -1,5 +1,4 @@
 export { default as eventReducer } from './eventSlice';
-
 export {
   fetchEventRelatedDataAction,
   fetchEmployeeOneOnOneEventsAction,
@@ -8,3 +7,4 @@ export {
   fetchOneOnOneEventQAAction,
   updateOneOnOneEventQAAction
 } from './eventActions';
+export * from './eventSelectors';

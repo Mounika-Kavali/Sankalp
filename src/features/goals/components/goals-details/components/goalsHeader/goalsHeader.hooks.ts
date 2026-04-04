@@ -1,16 +1,15 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useAppSelector } from "@/store";
 import useAppNavigation from "@/hooks/useAppNavigation";
-import { RootState } from "@/store";
 import { getItemFromStorage } from "@/utils/browserStorage";
 import { EMPLOYEEID } from "@/constants/key-names";
+import { selectSelectedAppraisalData } from "@/slices/appraisal/appraisalSelectors";
 
 const useGoalsHeaderLogic = () => {
   const { currentPath } = useAppNavigation();
   const isEmployeeAppraisalForm = currentPath.includes('/employee_goal_form/');
   const isSharedEmployeeAppraisalForm = currentPath.includes('/shared_employee_goal_form/');
-  const empSelectedAppraisalData = useSelector((state: RootState) => state
-    .appraisal.empSelectedAppraisalData);
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
 
   const employeeId = getItemFromStorage(EMPLOYEEID);
   const isMainAppraiser = empSelectedAppraisalData?.assignedTo === employeeId;

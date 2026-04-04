@@ -1,15 +1,15 @@
-// src/pages/Employees/hooks/useEmployeeData.ts
-
 import React, {
   useCallback, useEffect, useState,
   ChangeEvent, DragEvent
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { SelectChangeEvent } from "@mui/material";
-import { AppDispatch, RootState } from "@/store";
+import { AppDispatch, useAppSelector } from "@/store";
 import { getItemFromStorage } from "@/utils/browserStorage";
 import { fetchAllEmpDetailsAction } from "@/slices/employeeDetails/employeeActions";
+import { selectAllEmployees, selectEmployeeDetailsLoading } from "@/slices/employeeDetails/employeeSelectors";
+import { selectUserData } from "@/slices/userDetails/userDetailsSelectors";
 import { ERROR_MESSAGES } from "@/constants/messages";
 import createLogger from "@/utils/logger";
 import { showToast } from "@/slices/toaster/toasterSlice";
@@ -28,10 +28,9 @@ export const useEmployeeData = () => {
 
   const queryParams = new URLSearchParams(location.search);
 
-  const { allEmployee: employees, loading } = useSelector(
-    (state: RootState) => state.employeeDetails || {}
-  );
-  const userDetails = useSelector((state: RootState) => state.userDetails.data);
+  const employees = useAppSelector(selectAllEmployees);
+  const loading = useAppSelector(selectEmployeeDetailsLoading);
+  const userDetails = useAppSelector(selectUserData);
 
   const [currentPage, setCurrentPage] = useState(parseInt(queryParams.get('page') || '1', 10));
   const [pageSize, setPageSize] = useState(parseInt(queryParams.get('pageSize') || '10', 10));

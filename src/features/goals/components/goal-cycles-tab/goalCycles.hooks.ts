@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/store";
+import { useDispatch } from "react-redux";
+import { AppDispatch, useAppSelector } from "@/store";
+import { selectAllAppraisalRequests } from "@/slices/appraisal/appraisalSelectors";
 
 import { fetchAllAppraisalsAction } from "@/slices/appraisal/appraisalActions";
 import { fetchItems } from "@/controllers/ApiController";
@@ -20,9 +21,10 @@ const useCareerGoalsCyclesData = () => {
   const dispatch: AppDispatch = useDispatch();
   const logger = createLogger('USE_CAREER_GOALS_CYCLES_HOOK');
 
-  const empAllAppraisalRequests = useSelector(
-    (state: RootState) => state.appraisal.empAllAppraisalRequests
-  );
+  // const empAllAppraisalRequests = useSelector(
+  //   (state: RootState) => state.appraisal.empAllAppraisalRequests
+  // );
+  const empAllAppraisalRequests = useAppSelector(selectAllAppraisalRequests);
 
   const [employeeName, setEmployeeName] = useState("");
   const [careerHistory, setCareerHistory] = useState<any[]>([]);

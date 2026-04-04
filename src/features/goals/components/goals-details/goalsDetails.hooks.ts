@@ -7,10 +7,21 @@ import {
   ChangeEvent,
   SyntheticEvent
 } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AppDispatch, RootState } from "@/store";
+import { AppDispatch, useAppSelector } from "@/store";
+import {
+  selectSelectedAppraisalData,
+  selectAppraisalLoading,
+  selectOverallRatingsData,
+  selectReviewPeriods,
+  selectQuartersApprovedByManager,
+  selectEmpPerformanceReviewersList
+} from "@/slices/appraisal/appraisalSelectors";
+import { selectAllObjectives } from "@/slices/objective/objectiveSelectors";
+import { selectUserData } from "@/slices/userDetails/userDetailsSelectors";
+import { selectAllEmployees, selectEmployeeDetailsLoading } from "@/slices/employeeDetails/employeeSelectors";
 
 import useToaster from "@/hooks/useToaster";
 import createLogger from "@/utils/logger";
@@ -70,16 +81,10 @@ export const useDetailedGoalsData = ({
   const dispatch: AppDispatch = useDispatch();
   const loginId = localStorage.getItem(EMPLOYEEID) || '';
 
-  const empSelectedAppraisalData = useSelector(
-    (state: RootState) => state.appraisal.empSelectedAppraisalData
-  );
-  const fetchedObjectives = useSelector(
-    (state: RootState) => state.objective.data
-  );
-  const { empPerformanceReviewersList } = useSelector(
-    (state: RootState) => state.appraisal.sharedPerformanceData
-  );
-  const userDetails = useSelector((state: RootState) => state.userDetails.data);
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
+  const fetchedObjectives = useAppSelector(selectAllObjectives);
+  const empPerformanceReviewersList = useAppSelector(selectEmpPerformanceReviewersList);
+  const userDetails = useAppSelector(selectUserData);
 
   // Fetch appraisal details first using the ID from the URL
   useEffect(() => {
@@ -502,10 +507,9 @@ export const useCommentDialogLogic = ({
   isRejected
 }: CommentDialogProps) => {
   const { currentPath } = useAppNavigation();
-  const loading = useSelector((state: RootState) => state.appraisal.loading);
-  const stageId = useSelector(
-    (state: RootState) => state.appraisal.empSelectedAppraisalData?.appraisalStatusStage
-  );
+  const loading = useAppSelector(selectAppraisalLoading);
+  const appraisalData = useAppSelector(selectSelectedAppraisalData);
+  const stageId = appraisalData?.appraisalStatusStage;
 
   const isSharedEmployeeAppraisalForm = currentPath.includes(
     "/shared_employee_goal_form/"
@@ -578,9 +582,7 @@ export const useCommentDialogLogic = ({
 };
 
 export const useEvaluatedPerformanceDisplay = () => {
-  const empSelectedAppraisalData = useSelector(
-    (state: RootState) => state.appraisal.empSelectedAppraisalData
-  );
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
 
   const fromFifthStage = (empSelectedAppraisalData?.appraisalStatusStage ?? 0) >= 5;
 
@@ -595,15 +597,10 @@ export const useSharePerformanceLogic = ({
   const dispatch: AppDispatch = useDispatch();
   const logger = createLogger("SHARE_PERFORMANCE_MODAL_HOOK");
 
-  const { allEmployee, loading: isLoading } = useSelector(
-    (state: RootState) => state.employeeDetails || []
-  );
-  const { empPerformanceReviewersList } = useSelector(
-    (state: RootState) => state.appraisal.sharedPerformanceData
-  );
-  const empSelectedAppraisalData = useSelector(
-    (state: RootState) => state.appraisal.empSelectedAppraisalData
-  );
+  const allEmployee = useAppSelector(selectAllEmployees);
+  const isLoading = useAppSelector(selectEmployeeDetailsLoading);
+  const empPerformanceReviewersList = useAppSelector(selectEmpPerformanceReviewersList);
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
 
   const empId = getItemFromStorage(EMPLOYEEID) || "";
 
@@ -814,9 +811,8 @@ export function useCurrentEditableQuarterId(
 }
 
 export const useQuarterAccess = () => {
-  const { reviewPeriods, quartersApprovedByManager } = useSelector(
-    (state: RootState) => state.appraisal
-  );
+  const reviewPeriods = useAppSelector(selectReviewPeriods);
+  const quartersApprovedByManager = useAppSelector(selectQuartersApprovedByManager);
 
   const isQuarterAccessible = (quarterIndex: number): boolean => {
     if (quarterIndex === 0) return true;

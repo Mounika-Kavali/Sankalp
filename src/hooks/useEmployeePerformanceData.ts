@@ -1,13 +1,20 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState, AppDispatch } from '../store'; // Ensure AppDispatch is imported
+import { useDispatch } from 'react-redux';
+import { AppDispatch, useAppSelector } from '../store';
 import {
   fetchEmployeePerformanceOverviewAction as fetchEmployeePerformanceOverviewThunk
 } from '@/slices/employeePerformance';
+import {
+  selectAllEmployeePerformance,
+  selectEmployeePerformanceLoading,
+  selectEmployeePerformanceError
+} from '@/slices/employeePerformance/employeePerformanceSelectors';
 import { Employee, FetchEmployeePerformanceParams } from '@/interfaces/employeePerformanceInterface';
 import { STAGES } from '@/features/performance-overview/overview.constants';
 import { StageDistribution } from '../utils/StageDistribution';
 import { useDebounce } from './useDebounce';
+import { getItemFromStorage } from '../utils/browserStorage';
+import { EMPLOYEEID } from '../constants/key-names';
 
 const INITIAL_SORT_OPTION = 'name-asc';
 const SEARCH_DEBOUNCE_DELAY = 500;
@@ -36,19 +43,14 @@ export const useEmployeePerformanceData = (): UseEmployeePerformanceData => {
 
   const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_DELAY);
 
-  // --- FIX: Use the standard AppDispatch type ---
   const dispatch = useDispatch<AppDispatch>();
 
-  const {
-    employees: reduxEmployees,
-    loading,
-    error
-  } = useSelector((state: RootState) => state.employeePerformance);
+  const reduxEmployees = useAppSelector(selectAllEmployeePerformance);
+  const loading = useAppSelector(selectEmployeePerformanceLoading);
+  const error = useAppSelector(selectEmployeePerformanceError);
 
   useEffect(() => {
-    // employeeId is a required parameter based on the thunk's logic
-    // You might need to get this from localStorage or another source
-    const employeeId = localStorage.getItem("employeeId") || '';
+    const employeeId = getItemFromStorage(EMPLOYEEID) || '';
     const fetchParams: FetchEmployeePerformanceParams = {
       employeeId,
       search: debouncedSearchTerm

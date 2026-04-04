@@ -47,7 +47,7 @@ export const fetchObjectivesAction = (appraisalId: string, params?:
 
 export const fetchObjectivePerformanceEvaluationThunk = createAsyncThunk<
   IRawObjectiveApiResponse,
-  { empAppraisalObjectiveId: string; empQuarterId: string }
+  { empAppraisalObjectiveId: string; empQuarterId: string; currentUserId: string }
 >('objective/fetchEvaluation', async ({ empAppraisalObjectiveId, empQuarterId }, { dispatch, rejectWithValue }) => {
   try {
     const response = await httpService.get(`${objPerformanceEvaluationAPI}/${empAppraisalObjectiveId}/${empQuarterId}`);
@@ -61,9 +61,10 @@ export const fetchObjectivePerformanceEvaluationThunk = createAsyncThunk<
 
 export const fetchObjectivePerformanceEvaluationAction = (
   empAppraisalObjectiveId: string,
-  empQuarterId: string
+  empQuarterId: string,
+  currentUserId: string
 ): AppThunk => async (dispatch) => dispatch(fetchObjectivePerformanceEvaluationThunk(
-  { empAppraisalObjectiveId, empQuarterId }
+  { empAppraisalObjectiveId, empQuarterId, currentUserId }
 ));
 
 export const createObjectivePerformanceAction = createAsyncThunk<any, ICreateObjectiveData>(
@@ -103,8 +104,11 @@ export const updateObjectivePerformanceAction = (
   updateObjectivePerformanceThunk({ empObjectivesCommentId, payload })
 );
 
+export interface ICreateObjectiveDataWithUser extends
+ICreateObjectiveData { currentUserId: string; }
+
 export const createObjectivePerformanceReviewAction = createAsyncThunk<ICreateObjectiveData,
- ICreateObjectiveData>(
+ ICreateObjectiveDataWithUser>(
    'objective/createReview',
    async (payload, { dispatch, rejectWithValue }) => {
      try {

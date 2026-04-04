@@ -2,7 +2,6 @@ import React, {
   useCallback, useEffect, useRef, useState
 } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
 import {
   Pagination, Paper, Box,
   Typography,
@@ -13,10 +12,11 @@ import CustomTable from "@/common/customTable/CustomTable";
 import useToaster from "../../hooks/useToaster";
 import Heading from "../../common/Heading";
 import { ERROR_MESSAGES } from "../../constants/messages";
-import { AppDispatch, RootState } from "../../store";
+import { useAppDispatch, useAppSelector } from "../../store";
 import { getItemFromStorage } from "../../utils/browserStorage";
 import { REPORT_FIELDS, REPORT_LABELS } from "../../constants/modules/reportConstants";
 import { fetchReportsAction as fetchReportsThunk } from "@/slices/reports";
+import { selectReports, selectReportsLoading } from "@/slices/reports/reportsSelectors";
 import ContainedButton from "../../common/buttons/ContainedButton";
 import Icon from "../../components/icons/Icon";
 import useSortableData from "../../hooks/useSortableData";
@@ -214,11 +214,10 @@ function ReportsList() {
   const queryParams = new URLSearchParams(location.search);
   const { reportPath } = useParams<{ reportPath: string }>();
 
-  const dispatch: AppDispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const prevLocation = useRef(location);
-  const { reports, loading } = useSelector(
-    (state: RootState) => state.reports || []
-  );
+  const reports = useAppSelector(selectReports);
+  const loading = useAppSelector(selectReportsLoading);
   const { showToast } = useToaster();
   const [currentPage, setCurrentPage] = useState(parseInt(queryParams.get('page') || '1', 10));
   const [pageSize] = useState(parseInt(queryParams.get('pageSize') || '10', 10));

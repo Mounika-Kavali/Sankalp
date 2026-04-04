@@ -21,20 +21,18 @@ const addEmployeeReducers = (builder: ActionReducerMapBuilder<EmployeeDetailsSta
       ...state,
       empRelatedData: action.payload
     }))
-    .addCase(editEmpDetailsThunk.fulfilled, (state) => ({
-      ...state
-    }))
+    .addCase(editEmpDetailsThunk.fulfilled, (state) => ({ ...state }))
     .addMatcher(
       (action: Action) => action.type.startsWith('employeeDetails/') && action.type.endsWith('/pending'),
-      (state) => ({ ...state, loading: true, error: null })
+      (state) => ({ ...state, loading: 'pending' as const, error: null })
     )
     .addMatcher(
       (action: Action) => action.type.startsWith('employeeDetails/') && action.type.endsWith('/fulfilled'),
-      (state) => ({ ...state, loading: false, error: null })
+      (state) => ({ ...state, loading: 'succeeded' as const, error: null })
     )
     .addMatcher(
       (action): action is PayloadAction<string> => action.type.startsWith('employeeDetails/') && action.type.endsWith('/rejected'),
-      (state, action) => ({ ...state, loading: false, error: action.payload })
+      (state, action) => ({ ...state, loading: 'failed' as const, error: action.payload })
     );
 };
 

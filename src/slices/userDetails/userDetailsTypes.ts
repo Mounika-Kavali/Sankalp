@@ -39,8 +39,10 @@ export interface UserDetails {
   competencyDetails: CompetencyProficiencyMap[];
 }
 
+export type LoadingState = 'idle' | 'pending' | 'succeeded' | 'failed';
+
 export interface UserDetailsState {
-  loading: boolean;
+  loading: LoadingState;
   data: UserDetails | null;
   error: string | null;
 }

@@ -1,25 +1,31 @@
 import { useEffect, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '../store';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../store';
+import { useAppSelector } from '../store';
 import useToaster from './useToaster';
 import { getItemFromStorage } from '../utils/browserStorage';
 import { ERROR_MESSAGES } from '../constants/messages';
 import { fetchEmployeePerformanceOverviewAction as fetchEmployeePerformanceOverviewThunk } from '@/slices/employeePerformance';
+import {
+  selectAllEmployeePerformance,
+  selectEmployeePerformanceLoading,
+  selectEmployeePerformanceError
+} from '@/slices/employeePerformance/employeePerformanceSelectors';
 import { PERFORMANCE_OVERVIEW_STRINGS } from '../constants/modules/performanceOverview';
 
 interface UsePerformanceDataResult {
-  employees: RootState['employeePerformance']['employees'];
-  loading: RootState['employeePerformance']['loading'];
-  error: RootState['employeePerformance']['error'];
+  employees: ReturnType<typeof selectAllEmployeePerformance>;
+  loading: ReturnType<typeof selectEmployeePerformanceLoading>;
+  error: ReturnType<typeof selectEmployeePerformanceError>;
 }
 
 const usePerformanceData = (): UsePerformanceDataResult => {
   const dispatch: AppDispatch = useDispatch();
   const { showToast } = useToaster();
 
-  const { employees, loading, error } = useSelector(
-    (state: RootState) => state.employeePerformance
-  );
+  const employees = useAppSelector(selectAllEmployeePerformance);
+  const loading = useAppSelector(selectEmployeePerformanceLoading);
+  const error = useAppSelector(selectEmployeePerformanceError);
 
   const fetchPerformanceData = useCallback(async () => {
     const managerId = getItemFromStorage(PERFORMANCE_OVERVIEW_STRINGS.EMPLOYEE_ID);

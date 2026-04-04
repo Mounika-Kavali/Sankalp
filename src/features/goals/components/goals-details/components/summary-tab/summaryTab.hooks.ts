@@ -1,23 +1,27 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { AppDispatch, RootState } from "@/store";
+import { AppDispatch, useAppSelector } from "@/store";
 import { fetchAppraisalCommentsAction, fetchReviewersByAppraisalIdAction } from "@/slices/appraisal";
+import {
+  selectEmpPerformanceReviewersList,
+  selectOverallRatingsData
+} from "@/slices/appraisal/appraisalSelectors";
 import transformOverallRatingsData from "@/utils/dataTransformerUtils/transformOverallRatingsData";
 import { formatShortDate } from "@/utils/commonUtils";
 import { ISharedPerformanceReview } from "@/interfaces/pms";
 
 export const useEmpPerformanceReviewers = () => {
-  const { sharedPerformanceData } = useSelector((state: RootState) => state.appraisal);
+  const empPerformanceReviewersList = useAppSelector(selectEmpPerformanceReviewersList);
   const [empAppraisalReviewers, setEmpAppraisalReviewers] = useState<
     ISharedPerformanceReview[]
   >([]);
 
   useEffect(() => {
-    if (sharedPerformanceData?.empPerformanceReviewersList?.length > 0) {
-      setEmpAppraisalReviewers(sharedPerformanceData.empPerformanceReviewersList);
+    if (empPerformanceReviewersList?.length > 0) {
+      setEmpAppraisalReviewers(empPerformanceReviewersList);
     }
-  }, [sharedPerformanceData?.empPerformanceReviewersList]);
+  }, [empPerformanceReviewersList]);
 
   const transformedData = empAppraisalReviewers
     .filter((reviewer) => reviewer.isCancelled === false)
@@ -43,7 +47,7 @@ export const useEmpPerformanceReviewers = () => {
 };
 
 export const useOverallPerformanceRatings = () => {
-  const { overallRatingsData } = useSelector((state: RootState) => state.appraisal);
+  const overallRatingsData = useAppSelector(selectOverallRatingsData);
 
   const transformedData = transformOverallRatingsData(overallRatingsData || []);
 

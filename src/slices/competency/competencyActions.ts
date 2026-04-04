@@ -57,7 +57,7 @@ export const fetchAllCompetencyRelatedDataAction = (empAppraisalId: string, para
 
 export const fetchCompetencyPerformanceEvaluationThunk = createAsyncThunk<
   IRawCompetencyApiResponse,
-  { empComProImprovementId: string; empQuarterId: string }
+  { empComProImprovementId: string; empQuarterId: string; currentUserId: string }
 >('competency/fetchEvaluation', async ({ empComProImprovementId, empQuarterId }, { dispatch, rejectWithValue }) => {
   try {
     const response = await httpService.get(`${comPerformanceEvaluationAPI}/${empComProImprovementId}/${empQuarterId}`);
@@ -69,7 +69,7 @@ export const fetchCompetencyPerformanceEvaluationThunk = createAsyncThunk<
   }
 });
 
-export const fetchCompetencyPerformanceEvaluationAction = (empComProImprovementId: string, empQuarterId: string): AppThunk => async (dispatch) => dispatch(fetchCompetencyPerformanceEvaluationThunk({ empComProImprovementId, empQuarterId }));
+export const fetchCompetencyPerformanceEvaluationAction = (empComProImprovementId: string, empQuarterId: string, currentUserId: string): AppThunk => async (dispatch) => dispatch(fetchCompetencyPerformanceEvaluationThunk({ empComProImprovementId, empQuarterId, currentUserId }));
 
 export const createCompetencyPerformanceAction = createAsyncThunk<ICompetencyData, CreatePerformancePayload>(
   'competency/createPerformance',
@@ -117,7 +117,9 @@ export const updateCompetencyPerformanceThunk = createAsyncThunk<ICompetencyData
 
 export const updateCompetencyPerformanceAction = (empCompetencyCommentId: string, payload: UpdatePerformancePayload): AppThunk => async (dispatch) => dispatch(updateCompetencyPerformanceThunk({ empCompetencyCommentId, payload }));
 
-export const createCompetencyPerformanceReviewAction = createAsyncThunk<ICompetencyResponseData, CreatePerformanceReviewPayload>(
+export interface CreatePerformanceReviewPayloadWithUser extends CreatePerformanceReviewPayload { currentUserId: string; }
+
+export const createCompetencyPerformanceReviewAction = createAsyncThunk<ICompetencyResponseData, CreatePerformanceReviewPayloadWithUser>(
   'competency/createReview',
   async (payload, { dispatch, rejectWithValue }) => {
     try {

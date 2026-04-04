@@ -1,20 +1,23 @@
 import { useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { ToasterReduxType } from '@/constants/enum';
 import { showToast } from '@/slices/toaster/toasterSlice';
-import { RootState } from '@/store';
+import { useAppSelector } from '@/store';
 import useCurrentAppraisalQuarter from './useCurrentAppraisalQuarter';
 import { QuarterActionType, QuarterCompletionFlag } from '@/interfaces/goalsInterface';
+import { selectComProDetails } from '@/slices/competency/competencySelectors';
+import { selectAllObjectives } from '@/slices/objective/objectiveSelectors';
+import { selectReviewPeriods } from '@/slices/appraisal/appraisalSelectors';
 
 function useQuarterValidation() {
   const dispatch = useDispatch();
   const location = useLocation();
   const isSharedEmployeeAppraisalForm = location.pathname.includes('/shared_employee_goal_form/');
 
-  const { comProDetails } = useSelector((state: RootState) => state.competency);
-  const { data: fetchedObjectives } = useSelector((state: RootState) => state.objective);
-  const { reviewPeriods } = useSelector((state: RootState) => state.appraisal);
+  const comProDetails = useAppSelector(selectComProDetails);
+  const fetchedObjectives = useAppSelector(selectAllObjectives);
+  const reviewPeriods = useAppSelector(selectReviewPeriods);
 
   const empCurrentAppraisalQuarter = useCurrentAppraisalQuarter();
 

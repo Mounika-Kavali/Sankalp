@@ -3,12 +3,12 @@ import { CompetencyState } from './competencyTypes';
 import addCompetencyReducers from './competencyReducers';
 
 const initialState: CompetencyState = {
-  loading: false,
+  loading: 'idle',
   data: [],
   selectedCompetencyData: {},
   competencyCategories: [],
   comProDetails: [],
-  categoriesLoading: false,
+  categoriesLoading: 'idle',
   categoriesError: null,
   error: null
 };

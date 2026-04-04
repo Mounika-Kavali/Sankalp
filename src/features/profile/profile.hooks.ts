@@ -1,9 +1,9 @@
 import React, {
   useCallback, useEffect, useMemo, useState
 } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { fetchEmpDetailsByIdAction } from "@/slices/employeeDetails";
-import { AppDispatch, RootState } from "@/store";
+import { AppDispatch, useAppSelector } from "@/store";
 import { getItemFromStorage } from "@/utils/browserStorage";
 import { EMPLOYEEID } from "@/constants/key-names";
 import { ContactDetailsDisplay, PersonalDetailsDisplay } from "./profile.types";
@@ -13,6 +13,10 @@ import { employeeDetailsAPI } from "@/constants/APIs";
 import httpService from "@/services/httpService";
 import { showToast } from "@/slices/toaster/toasterSlice";
 import { ToasterReduxType } from "@/constants/enum";
+import {
+  selectCurrentEmployeeData,
+  selectEmployeeDetailsLoading
+} from "@/slices/employeeDetails/employeeSelectors";
 
 interface UseProfileIndexDataResult {
   isLoading: boolean;
@@ -28,9 +32,8 @@ interface UseProfileImageResult {
 export const useProfileData = (): UseProfileIndexDataResult => {
   const dispatch: AppDispatch = useDispatch();
   const logger = createLogger("PROFILE_DATA_HOOK");
-  const employeeDetailsState = useSelector((state: RootState) => state?.employeeDetails);
-  const empDetails = employeeDetailsState?.data;
-  const isLoading = employeeDetailsState?.loading;
+  const empDetails = useAppSelector(selectCurrentEmployeeData);
+  const isLoading = useAppSelector(selectEmployeeDetailsLoading);
 
   useEffect(() => {
     const fetchEmployeeData = async () => {
@@ -81,7 +84,7 @@ export const useProfileData = (): UseProfileIndexDataResult => {
 
 export const useProfileImage = (): UseProfileImageResult => {
   const dispatch: AppDispatch = useDispatch();
-  const empDetails = useSelector((state: RootState) => state?.employeeDetails?.data);
+  const empDetails = useAppSelector(selectCurrentEmployeeData);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string>("");
   const employeeId = getItemFromStorage(EMPLOYEEID);
   const logger = createLogger("PROFILE_IMAGE_HOOK");

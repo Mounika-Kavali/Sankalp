@@ -3,7 +3,7 @@ import { EventState } from './eventTypes';
 import addEventReducers from './eventReducers';
 
 const initialState: EventState = {
-  loading: false,
+  loading: 'idle',
   error: null,
   oneOnOneEvents: [],
   eventRelatedData: null,

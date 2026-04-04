@@ -25,4 +25,5 @@ const rootReducer = combineReducers({
   toaster: toasterReducer
 });
 
+export type RootState = ReturnType<typeof rootReducer>;
 export default rootReducer;

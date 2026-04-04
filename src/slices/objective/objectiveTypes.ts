@@ -24,8 +24,10 @@ export interface IRawObjectiveApiResponse {
   }>;
 }
 
+export type LoadingState = 'idle' | 'pending' | 'succeeded' | 'failed';
+
 export interface ObjectivesState {
-  loading: boolean;
+  loading: LoadingState;
   data: IObjectiveData[];
   selectedObjData: Record<string, Record<string, IObjectiveData>>;
   error: string | null;

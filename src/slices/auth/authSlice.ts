@@ -5,7 +5,7 @@ import addAuthReducers from './authReducers';
 import { clearStorage, removeAllCookies } from '@/utils/browserStorage';
 
 const initialState: AuthState = {
-  loading: false,
+  loading: 'idle',
   tokenData: null,
   error: null
 };
@@ -15,10 +15,9 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     logout: (state: AuthState) => {
-      state.loading = false;
+      state.loading = 'idle';
       state.tokenData = null;
       state.error = null;
-
       clearStorage();
       removeAllCookies();
     }

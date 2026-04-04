@@ -3,14 +3,26 @@
 import React, {
   useCallback, useEffect, useMemo, useState
 } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import {
   FieldErrors, useFieldArray, useForm
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SelectChangeEvent } from '@mui/material';
-import { AppDispatch, RootState } from '@/store';
+import { AppDispatch, useAppSelector } from '@/store';
+import {
+  selectSelectedAppraisalData,
+  selectReviewPeriods,
+  selectQuartersApprovedByManager
+} from '@/slices/appraisal/appraisalSelectors';
+import {
+  selectComProDetails,
+  selectSelectedCompetencyData,
+  selectCompetencyCategories,
+  selectCategoriesLoading
+} from '@/slices/competency/competencySelectors';
+import { selectUserData } from '@/slices/userDetails/userDetailsSelectors';
 import {
   createCompetencyPerformanceAction, createCompetencyPerformanceReviewAction,
   fetchAllCompetencyRelatedDataAction, fetchCompetencyCategoriesAction,
@@ -89,11 +101,10 @@ export const useCompetenciesIndex = () => {
   const logger = createLogger("COMPETENCIES_INDEX_HOOK");
 
   const loginId = localStorage.getItem(EMPLOYEEID) || '';
-  const competencyDetails = useSelector((state: RootState) => state
-    .userDetails.data?.competencyDetails);
-  const { comProDetails } = useSelector((state: RootState) => state.competency);
-  const { empSelectedAppraisalData, reviewPeriods } = useSelector((state
-    : RootState) => state.appraisal);
+  const competencyDetails = useAppSelector(selectUserData)?.competencyDetails;
+  const comProDetails = useAppSelector(selectComProDetails);
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
+  const reviewPeriods = useAppSelector(selectReviewPeriods);
   const empCurrentAppraisalQuarter = useCurrentAppraisalQuarter();
 
   useEffect(() => {
@@ -307,9 +318,8 @@ export const useCompetenciesIndex = () => {
 
 export const useCompetencyDetails = (open: boolean, competencyId: string) => {
   const dispatch: AppDispatch = useDispatch();
-  const { competencyCategories, categoriesLoading } = useSelector(
-    (state: RootState) => state.competency
-  );
+  const competencyCategories = useAppSelector(selectCompetencyCategories);
+  const categoriesLoading = useAppSelector(selectCategoriesLoading);
 
   useEffect(() => {
     if (open && competencyId) {
@@ -346,10 +356,10 @@ export const useComProAccordion = (props: ControlledAccordionsType) => {
   const empComProImprovementId = defaultValues?.empComProImprovementId ?? '';
   const proficiencyId = defaultValues?.proficiencyId || currentProId || "";
 
-  const { empSelectedAppraisalData, reviewPeriods, quartersApprovedByManager } = useSelector(
-    (state: RootState) => state.appraisal
-  );
-  const { selectedCompetencyData } = useSelector((state: RootState) => state.competency);
+  const empSelectedAppraisalData = useAppSelector(selectSelectedAppraisalData);
+  const reviewPeriods = useAppSelector(selectReviewPeriods);
+  const quartersApprovedByManager = useAppSelector(selectQuartersApprovedByManager);
+  const selectedCompetencyData = useAppSelector(selectSelectedCompetencyData);
   const appraisalStage = empSelectedAppraisalData?.appraisalStatusStage ?? 0;
   const fromFifthStage = appraisalStage >= 5;
 
@@ -387,7 +397,6 @@ export const useComProAccordion = (props: ControlledAccordionsType) => {
   const quarterlyData = useMemo(() => {
     if (!empComProImprovementId) return {};
     const compData = selectedCompetencyData?.[empComProImprovementId];
-    console.log("compData", compData);
     return compData ?? {};
   }, [selectedCompetencyData, empComProImprovementId]);
 
