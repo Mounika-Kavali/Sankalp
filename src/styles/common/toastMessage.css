@@ -1,0 +1,113 @@
+/* styles/toastMessage.css */
+.toast-overlay {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+}
+
+/* Toast Positioning */
+.toast-overlay.center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.toast-overlay.top-left {
+  top: 20px;
+  left: 20px;
+}
+
+.toast-overlay.top-right {
+  top: 20px;
+  right: 20px;
+}
+
+.toast-overlay.bottom-left {
+  bottom: 20px;
+  left: 20px;
+}
+
+.toast-overlay.bottom-right {
+  bottom: 20px;
+  right: 20px;
+}
+
+/* Main Toast Style */
+.toast {
+  border-radius: 12px;
+  padding: 2%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 400px;
+  width: 100%;
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Light and Dark Mode Styles */
+.toast.light-mode {
+  background-color: #fefefe;
+}
+
+.toast.dark-mode {
+  background-color: #5c5c5c;
+}
+
+/* Icon styling */
+.toast-icon {
+  margin: 0;
+}
+
+/* Button container layout */
+.toast-button-container {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 350px;
+}
+
+.toast-button-container button {
+  margin-top: 12px;
+  padding: 6px 12px;
+}
+
+/* Progress bar style */
+.progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  transition: width 0.1s linear;
+}
+
+/* Button styles */
+.button {
+  background: #27AE60;
+  color: white;
+  border: none;
+  cursor: pointer;
+  padding: 6px 12px;
+  transition: background 0.3s;
+}
+
+.disabled-button {
+  background: #afacac;
+  color: #ede6e6;
+  cursor: not-allowed;
+}
+
+.button:hover {
+  background: #219150;
+}
+
+.text-center {
+  text-align: center;
+}

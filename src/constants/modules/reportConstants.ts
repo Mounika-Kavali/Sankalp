@@ -1,0 +1,40 @@
+export const REPORT_FIELDS = {
+  APPRAISAL: 'cycleName',
+  STATUS: 'status',
+  APPRAISAR_NAME: 'appraiser',
+  DETAIL: 'description',
+  OBJECTIVE_NAME: 'objectiveName',
+  SUBMITTED: 'isSubmitted',
+  COMPETENCY_NAME: 'competencyType',
+  APPROVED: 'isApproved',
+  CREATED_AT: 'createdAt',
+  EMPLOYEE_NAME: 'employeeName',
+  APPRAISAL_STATUS: 'appraisalStatus',
+  APPLY_DATE: 'applyDate',
+  EMP_OBJECTIVES_RATING: 'employeeObjectivesRating',
+  MGR_OBJECTIVES_RATING: 'managerObjectivesRating',
+  EMP_COMPETEMICES_RATING: 'employeeCompetenciesRating',
+  MGR_COMPETEMICES_RATING: 'managerCompetenciesRating',
+  MANAGER_RATING: 'managerRating',
+  COMMENTS: 'comments'
+} as const;
+
+export const REPORT_LABELS = {
+  APPRAISAL: 'Goal Cycle',
+  STATUS: 'Status',
+  APPRAISAR_NAME: 'Manager',
+  DETAIL: 'Detail',
+  OBJECTIVE_NAME: 'Objective Name',
+  SUBMITTED: 'Submitted',
+  COMPETENCY_NAME: 'Competency Name',
+  APPROVED: 'Approved',
+  CREATED_AT: 'Created At',
+  EMPLOYEE_NAME: 'Employee Name',
+  APPRAISAL_STATUS: 'Status',
+  APPLY_DATE: 'Apply Date',
+  EMP_OBJECTIVES_RATING: 'Objectives Rating (Employee)',
+  MGR_OBJECTIVES_RATING: 'Objectives Rating (Manager)',
+  EMP_COMPETEMICES_RATING: 'Competencies Rating (Employee)',
+  MGR_COMPETEMICES_RATING: 'Competencies Rating (Manager)',
+  COMMENTS: 'Comments'
+} as const;

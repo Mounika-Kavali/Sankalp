@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prodhrms-web
+  namespace: prodhrms
+  labels:
+    app: prodhrms-web
+    version: v1
+spec: 
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prodhrms-web
+  template:
+    metadata:
+      labels:
+        app: prodhrms-web
+        version: v1
+    spec:
+      nodeSelector: 
+        eks.amazonaws.com/nodegroup: "production-node-group" 
+      containers:
+      - name: prodhrms-web
+        image: 211125524251.dkr.ecr.ap-south-1.amazonaws.com/prodhrms:hrms-frontend-latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prodhrms-web
+  namespace: prodhrms
+spec:   
+  selector:
+    app: prodhrms-web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80

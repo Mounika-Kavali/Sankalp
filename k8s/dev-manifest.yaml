@@ -1,0 +1,45 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devhrms-web
+  namespace: devhrms
+  labels:
+    app: devhrms-web
+    version: v1
+spec: 
+  replicas: 1
+  selector:
+    matchLabels:
+      app: devhrms-web
+  template:
+    metadata:
+      labels:
+        app: devhrms-web
+        version: v1
+    spec:
+      nodeSelector: 
+        eks.amazonaws.com/nodegroup: "dev-infrastructure-node-group" 
+      containers:
+      - name: devhrms-web
+        image: 211125524251.dkr.ecr.ap-south-1.amazonaws.com/devhrms:hrms-frontend-latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+        # envFrom:
+        # - configMapRef:
+        #     name: devhrms-web
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devhrms-web
+  namespace: devhrms
+spec:   
+  selector:
+    app: devhrms-web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
