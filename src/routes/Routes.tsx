@@ -22,6 +22,7 @@ const EmployeesIndex = lazy(() => import('@/features/my-team/index'));
 const ErrorPage = lazy(() => import('@/common/ErrorPage'));
 const PerformanceOverviewIndex = lazy(() => import('@/features/performance-overview/index'));
 const StageDetail = lazy(() => import('@/features/guide/components/StageDetail'));
+const ZustandDemoPage = lazy(() => import('@/zustand-store/comparison/ZustandDemoPage'));
 
 const routes: RouteObject[] = [
   {
@@ -182,7 +183,12 @@ const routes: RouteObject[] = [
       {
         path: paths.error.path,
         element: <AuthGuard Component={ErrorPage} />
-      }
+      },
+      // ── Zustand Demo (dev only) ──────────────────────────────────────────
+      ...(import.meta.env.DEV ? [{
+        path: 'zustand-demo',
+        element: <ZustandDemoPage />
+      }] : [])
     ]
   }
 ];

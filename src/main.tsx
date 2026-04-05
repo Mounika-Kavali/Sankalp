@@ -15,6 +15,10 @@ import "./App.scss";
 import { store } from "./store";
 import { msalInstance } from "../msalConfig";
 import ToastProvider from "./components/ToastProvider";
+import { initToasterSubscription } from "./zustand-store";
+
+// Initialize Zustand toaster subscription (runs outside React — no Provider needed)
+initToasterSubscription();
 
 const lightTheme = getDesignTokens('light');
 
